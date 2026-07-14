@@ -1,0 +1,16 @@
+# FROM 은 회사 표준 Node 베이스 이미지로 교체해서 사용.
+FROM artifactory.samsung.net/devops<회사표준경로-node>
+
+# Jenkins 빌드 사용자 권한 문제 해결 패턴: /project 를 만들어 소유권을 넘긴다.
+RUN sudo mkdir /project
+COPY . /project/
+RUN sudo chown -R $DSUSER:$DSUSER /project
+
+WORKDIR /project
+RUN npm i
+# Vite 는 여기(빌드)까지만 사용 — dist/ 생성. 이후 런타임에 Vite 없음.
+RUN npm run build
+
+EXPOSE 8080
+ENV PORT=8080
+CMD ["node", "server.js"]
